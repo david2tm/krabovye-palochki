@@ -7,6 +7,7 @@ krobvye-palochki ("crab sticks") is an OpenClaw plugin that provides **token-eff
 The problem it solves: OpenClaw's built-in `exec` tool dumps raw command output into the LLM conversation context. A single `ffprobe` call produces ~70KB of JSON that gets re-sent with every subsequent API call, burning through TPM limits and inflating costs. Multiply by a media repack workflow with dozens of tool calls, and a simple task can consume 13M+ tokens in a session.
 
 krobvye-palochki replaces `exec` for specific domains with purpose-built tools that:
+
 1. Run the same binaries (ffmpeg, mkvmerge, mediainfo, curl)
 2. Capture and parse stdout internally
 3. Return only a compact, structured summary to the agent
@@ -29,7 +30,7 @@ Tools for domains where raw CLI output is large and wasteful:
 2. **Don't break the gateway.** Tools run in-process. They must be robust, non-blocking, and handle errors gracefully.
 3. **Replace exec, don't wrap it.** Tools call binaries directly via `child_process`, not through OpenClaw's exec tool.
 4. **One tool per concern.** `media_analyze` analyzes. `media_remux` remuxes. Clean separation.
-5. **Skills teach, tools execute.** The brain-farts and media-repack SKILL.md files teach C3PO *when* to use these tools. The tools handle the *how*.
+5. **Skills teach, tools execute.** The brain-farts and media-repack SKILL.md files teach C3PO _when_ to use these tools. The tools handle the _how_.
 
 ## Non-Goals
 

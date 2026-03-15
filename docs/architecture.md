@@ -30,8 +30,12 @@ export default function register(api: OpenClawPluginAPI) {
   api.registerTool({
     name: 'media_analyze',
     description: 'Analyze media file tracks (video, audio, subtitles)',
-    parameters: { /* JSON Schema */ },
-    execute: async (params) => { /* ... */ }
+    parameters: {
+      /* JSON Schema */
+    },
+    execute: async (params) => {
+      /* ... */
+    }
   })
   // ... more tools
 }
@@ -54,27 +58,34 @@ JSON parameters   →    spawn binary            →  compact text summary
 ### Output Contract
 
 All tools return:
+
 ```typescript
-{ content: [{ type: 'text', text: string }] }
+{
+  content: [{ type: 'text', text: string }]
+}
 ```
 
 The `text` field contains a human-readable summary. Examples:
 
 **media_analyze** returns:
+
 ```
 File: movie.mkv (4.2 GB)
 Video: HEVC 1080p 23.976fps
 Audio: [0] Russian DTS 5.1 (default) [1] English AC3 2.0
 Subs:  [0] Russian SRT [1] English SRT
 ```
+
 ~150 bytes instead of ~70,000 bytes from raw ffprobe.
 
 **media_remux** returns:
+
 ```
 OK: output.mkv (3.8 GB) — kept: video, audio[0], subs[0,1]
 ```
 
 **sonarr_lookup** returns:
+
 ```
 Found: Breaking Bad (2008) — TVDB: 81189 — Status: Ended — 5 seasons
 Already tracked: No
@@ -94,21 +105,21 @@ This is the key architectural win: a media remux that previously required 20+ ag
 
 ### Phase 1 — Media (current needs)
 
-| Tool | Wraps | Input | Output |
-|------|-------|-------|--------|
-| `media_analyze` | ffprobe | file path | track summary (codec, lang, channels) |
-| `media_remux` | mkvmerge | source, tracks to keep, destination | success/fail + output file size |
-| `media_transcode` | ffmpeg | source, audio opts, destination | success/fail + output file size |
-| `media_rename` | mv | source, destination | success/fail |
+| Tool              | Wraps    | Input                               | Output                                |
+| ----------------- | -------- | ----------------------------------- | ------------------------------------- |
+| `media_analyze`   | ffprobe  | file path                           | track summary (codec, lang, channels) |
+| `media_remux`     | mkvmerge | source, tracks to keep, destination | success/fail + output file size       |
+| `media_transcode` | ffmpeg   | source, audio opts, destination     | success/fail + output file size       |
+| `media_rename`    | mv       | source, destination                 | success/fail                          |
 
 ### Phase 2 — APIs
 
-| Tool | Wraps | Input | Output |
-|------|-------|-------|--------|
-| `sonarr_lookup` | Sonarr API | show name | title, TVDB ID, status, tracked? |
-| `sonarr_add` | Sonarr API | TVDB ID, options | success/fail |
-| `radarr_lookup` | Radarr API | movie name | title, TMDB ID, status, tracked? |
-| `radarr_add` | Radarr API | TMDB ID, options | success/fail |
+| Tool            | Wraps      | Input            | Output                           |
+| --------------- | ---------- | ---------------- | -------------------------------- |
+| `sonarr_lookup` | Sonarr API | show name        | title, TVDB ID, status, tracked? |
+| `sonarr_add`    | Sonarr API | TVDB ID, options | success/fail                     |
+| `radarr_lookup` | Radarr API | movie name       | title, TMDB ID, status, tracked? |
+| `radarr_add`    | Radarr API | TMDB ID, options | success/fail                     |
 
 ### Future phases
 
@@ -139,6 +150,7 @@ The plugin reads connection details (API keys, base URLs, paths) from the OpenCl
 ## Error Handling
 
 Tools never throw. Errors are returned as text:
+
 ```
 ERROR: ffprobe failed (exit 1) — file not found: /path/to/missing.mkv
 ```

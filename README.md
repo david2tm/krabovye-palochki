@@ -9,6 +9,7 @@ OpenClaw's `exec` tool dumps raw command output into the LLM conversation contex
 ## The Solution
 
 Purpose-built OpenClaw plugin tools that:
+
 - Run the same binaries (`ffprobe`, `mkvmerge`, `ffmpeg`, `curl`)
 - Capture and parse stdout internally
 - Return only a compact summary to the agent
@@ -19,21 +20,21 @@ Purpose-built OpenClaw plugin tools that:
 
 ### Media
 
-| Tool | Description |
-|------|-------------|
-| `media_analyze` | Analyze media tracks (video, audio, subs) — wraps ffprobe |
-| `media_remux` | Remux containers, select tracks — wraps mkvmerge |
-| `media_transcode` | Audio transcoding (e.g. DTS → AC3 stereo) — wraps ffmpeg |
-| `media_rename` | Rename/move files with Plex-friendly naming |
+| Tool              | Description                                               |
+| ----------------- | --------------------------------------------------------- |
+| `media_analyze`   | Analyze media tracks (video, audio, subs) — wraps ffprobe |
+| `media_remux`     | Remux containers, select tracks — wraps mkvmerge          |
+| `media_transcode` | Audio transcoding (e.g. DTS → AC3 stereo) — wraps ffmpeg  |
+| `media_rename`    | Rename/move files with Plex-friendly naming               |
 
 ### APIs (planned)
 
-| Tool | Description |
-|------|-------------|
-| `sonarr_lookup` | Search for TV shows in Sonarr |
-| `sonarr_add` | Add shows to Sonarr monitoring |
-| `radarr_lookup` | Search for movies in Radarr |
-| `radarr_add` | Add movies to Radarr monitoring |
+| Tool            | Description                     |
+| --------------- | ------------------------------- |
+| `sonarr_lookup` | Search for TV shows in Sonarr   |
+| `sonarr_add`    | Add shows to Sonarr monitoring  |
+| `radarr_lookup` | Search for movies in Radarr     |
+| `radarr_add`    | Add movies to Radarr monitoring |
 
 ## Installation
 
@@ -64,6 +65,7 @@ npm run lint
 ## Requirements
 
 Host binaries (must be installed in the OpenClaw container):
+
 - `ffprobe` / `ffmpeg`
 - `mkvmerge` (mkvtoolnix)
 - `mediainfo`

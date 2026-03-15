@@ -25,6 +25,7 @@ The core principle: **tools are token-efficient organs, not pass-through pipes.*
 ### Task Plans
 
 All plans live in `docs/tasks/<task-name>/` with:
+
 - **`plan.md`** — Context, approach, rationale, scope, affected files, risks, acceptance criteria.
 - **`progress.md`** — Running log of progress (timestamped YYYY-MM-DD).
 
@@ -35,6 +36,7 @@ Task identity is the primary key, not the date. Long-running tasks stay in one d
 ADRs live in `docs/decisions/` as `ADR-NNN-short-title.md`. The `index.md` links to all active ADRs.
 
 Format:
+
 ```markdown
 # ADR-NNN: Title
 
@@ -42,8 +44,11 @@ Format:
 **Status:** accepted
 
 ## Context
+
 ## Decision
+
 ## Alternatives Considered
+
 ## Consequences
 ```
 
@@ -58,21 +63,24 @@ Format:
 ## Tech Stack
 
 - **Language:** TypeScript (strict mode)
-- **Runtime:** Node.js (runs in-process with OpenClaw gateway)
+- **Runtime:** Node.js 24 LTS (always latest LTS; runs in-process with OpenClaw gateway)
 - **Plugin API:** OpenClaw plugin system (`api.registerTool()`)
-- **Build:** tsc
+- **Build:** tsc (no bundler — plugin loaded via `jiti`)
 - **Test:** Vitest
-- **Lint:** ESLint + Prettier
+- **Lint:** oxlint (from the OXC project — Rust-native)
+- **Format:** Oxfmt (from the OXC project — Rust-native Prettier replacement)
 
 ## Commands
 
 ```bash
 npm run build          # compile TypeScript
-npm run dev            # watch mode
-npm run test           # unit tests
-npm run lint           # eslint
-npm run format:check   # prettier check
-npm run format:write   # prettier fix
+npm run dev            # tsc watch mode
+npm run test           # vitest (run once)
+npm run test:watch     # vitest (watch mode)
+npm run lint           # oxlint
+npm run format:check   # oxfmt check
+npm run format:write   # oxfmt fix
+npm run check          # lint + format + build + test (full CI check)
 ```
 
 ## Project Structure
@@ -99,6 +107,25 @@ docs/
   tasks/                    # task plans
 ```
 
+## Commits
+
+Follow the [Conventional Commits](https://www.conventionalcommits.org/) specification.
+
+Format: `<type>(<optional scope>): <description>`
+
+**Types:** `feat`, `fix`, `docs`, `build`, `chore`, `ci`, `style`, `refactor`, `test`, `perf`
+
+Examples:
+
+- `feat(media-analyze): add ffprobe wrapper tool`
+- `fix(runner): handle spawn timeout on large files`
+- `docs: add ADR-002 for error handling strategy`
+- `build: add oxlint and oxfmt configuration`
+- `refactor(formatters): extract track summary logic`
+- `test(media-analyze): add parsing unit tests`
+
+Breaking changes: add `!` after type — `feat!: redesign tool output format`
+
 ## Conventions
 
 - **Files:** kebab-case (`media-analyze.ts`)
@@ -112,11 +139,12 @@ docs/
 - 100 char line width, 2-space indent, LF line endings
 - Arrow functions preferred
 - Always use curly brackets on `if`/`else`
-- Prettier handles formatting
+- Oxfmt handles formatting
 
 ## OpenClaw Plugin Contract
 
 Every tool registered via `api.registerTool()` must:
+
 1. Accept well-defined JSON Schema parameters
 2. Return `{ content: [{ type: 'text', text: '...' }] }` — always text, always compact
 3. Handle errors gracefully — return error text, never throw

@@ -16,6 +16,16 @@ import { ffThumbnail } from './tools/ff-thumbnail.js'
 import type { FFThumbnailParams } from './tools/ff-thumbnail.js'
 import { ffBitstream } from './tools/ff-bitstream.js'
 import type { FFBitstreamParams } from './tools/ff-bitstream.js'
+import { mkvIdentify } from './tools/mkv-identify.js'
+import type { MkvIdentifyParams } from './tools/mkv-identify.js'
+import { mkvMerge } from './tools/mkv-merge.js'
+import type { MkvMergeParams } from './tools/mkv-merge.js'
+import { mkvSplit } from './tools/mkv-split.js'
+import type { MkvSplitParams } from './tools/mkv-split.js'
+import { mkvPropedit } from './tools/mkv-propedit.js'
+import type { MkvPropeditParams } from './tools/mkv-propedit.js'
+import { mkvExtract } from './tools/mkv-extract.js'
+import type { MkvExtractParams } from './tools/mkv-extract.js'
 
 interface PluginTool {
   name: string
@@ -369,5 +379,243 @@ export default function register(api: OpenClawPluginAPI) {
       }
     },
     execute: (params) => ffBitstream(params as unknown as FFBitstreamParams)
+  })
+
+  // --- MKVToolNix tools ---
+
+  api.registerTool({
+    name: 'mkv_identify',
+    description:
+      'Identify a media file using mkvmerge — returns MKV-native track info including BCP 47 language tags, accessibility flags, attachments, and chapters.',
+    parameters: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: {
+          type: 'string',
+          description: 'Path to the media file'
+        }
+      }
+    },
+    execute: (params) => mkvIdentify(params as unknown as MkvIdentifyParams)
+  })
+
+  api.registerTool({
+    name: 'mkv_merge',
+    description:
+      'Remux into MKV with track selection (by ID or language, with ! inversion), track property editing (language, name, flags), and reordering. The gold standard for MKV output. Uses mkvmerge.',
+    parameters: {
+      type: 'object',
+      required: ['input', 'output'],
+      properties: {
+        input: {
+          type: 'string',
+          description: 'Path to the source media file'
+        },
+        output: {
+          type: 'string',
+          description: 'Path for the output MKV file'
+        },
+        video_tracks: {
+          type: 'string',
+          description: 'Video track selection by ID. e.g. "0,1" or "!2" (all except 2)'
+        },
+        audio_tracks: {
+          type: 'string',
+          description: 'Audio track selection by ID'
+        },
+        subtitle_tracks: {
+          type: 'string',
+          description: 'Subtitle track selection by ID'
+        },
+        no_attachments: {
+          type: 'boolean',
+          description: 'Drop all attachments. Default: false'
+        },
+        no_chapters: {
+          type: 'boolean',
+          description: 'Drop chapters. Default: false'
+        },
+        track_properties: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              track: { type: 'number', description: 'Track ID' },
+              language: { type: 'string', description: 'BCP 47 language tag' },
+              name: { type: 'string', description: 'Track name' },
+              default: { type: 'boolean' },
+              forced: { type: 'boolean' },
+              hearing_impaired: { type: 'boolean' },
+              commentary: { type: 'boolean' }
+            }
+          },
+          description: 'Per-track property overrides'
+        },
+        track_order: {
+          type: 'string',
+          description: 'Explicit track ordering, e.g. "0:0,0:2,0:1"'
+        },
+        title: {
+          type: 'string',
+          description: 'Segment title'
+        },
+        extra: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Additional mkvmerge flags'
+        },
+        timeout_minutes: {
+          type: 'number',
+          description: 'Timeout in minutes. Default: 30'
+        }
+      }
+    },
+    execute: (params) => mkvMerge(params as unknown as MkvMergeParams)
+  })
+
+  api.registerTool({
+    name: 'mkv_split',
+    description:
+      'Split an MKV file by chapters, size, duration, timestamps, or parts. Chapter splitting and frame-accurate parts extraction are unique to mkvmerge. Uses mkvmerge --split.',
+    parameters: {
+      type: 'object',
+      required: ['input', 'output', 'mode'],
+      properties: {
+        input: {
+          type: 'string',
+          description: 'Path to the source MKV file'
+        },
+        output: {
+          type: 'string',
+          description: 'Output pattern, e.g. "/tmp/part-%03d.mkv"'
+        },
+        mode: {
+          type: 'string',
+          enum: ['chapters', 'size', 'duration', 'timestamps', 'parts'],
+          description: 'Split mode'
+        },
+        value: {
+          type: 'string',
+          description:
+            'Mode-specific value. chapters: "all" (default) or "1,3,5". size: "700m". duration: "3600s". timestamps: "00:45:00,01:20:00". parts: "00:01:00-00:05:00".'
+        },
+        no_attachments: {
+          type: 'boolean',
+          description: 'Drop attachments from split files. Default: false'
+        },
+        extra: {
+          type: 'array',
+          items: { type: 'string' },
+          description: 'Additional mkvmerge flags'
+        },
+        timeout_minutes: {
+          type: 'number',
+          description: 'Timeout in minutes. Default: 60'
+        }
+      }
+    },
+    execute: (params) => mkvSplit(params as unknown as MkvSplitParams)
+  })
+
+  api.registerTool({
+    name: 'mkv_propedit',
+    description:
+      'Edit MKV file properties IN-PLACE without remuxing — milliseconds even on 50GB files. Set/delete track properties (language, name, flags), segment info, chapters, tags, and track statistics. Uses mkvpropedit.',
+    parameters: {
+      type: 'object',
+      required: ['file'],
+      properties: {
+        file: {
+          type: 'string',
+          description: 'Path to the MKV file (will be modified in-place)'
+        },
+        segment: {
+          type: 'object',
+          description: 'Segment info edits, e.g. {"title": "My Movie"}'
+        },
+        tracks: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              selector: {
+                type: 'string',
+                description:
+                  'Track selector: "a1" (1st audio), "v1" (1st video), "s2" (2nd subtitle), or track number'
+              },
+              set: {
+                type: 'object',
+                description: 'Properties to set, e.g. {"language": "eng", "flag-default": "1"}'
+              },
+              delete: {
+                type: 'array',
+                items: { type: 'string' },
+                description: 'Properties to delete'
+              }
+            }
+          },
+          description: 'Per-track property edits'
+        },
+        chapters: {
+          type: 'string',
+          description: 'Path to chapters XML file, or empty string to delete chapters'
+        },
+        tags: {
+          type: 'object',
+          description: 'Tag operations: {"global": "file.xml"} or {"all": ""} to delete'
+        },
+        add_track_stats: {
+          type: 'boolean',
+          description: 'Calculate and add track statistics tags'
+        },
+        delete_track_stats: {
+          type: 'boolean',
+          description: 'Remove track statistics tags'
+        }
+      }
+    },
+    execute: (params) => mkvPropedit(params as unknown as MkvPropeditParams)
+  })
+
+  api.registerTool({
+    name: 'mkv_extract',
+    description:
+      'Extract components from an MKV file — tracks (as native codec files), chapters (XML), tags (XML), or attachments (fonts, images). Uses mkvextract.',
+    parameters: {
+      type: 'object',
+      required: ['file', 'mode'],
+      properties: {
+        file: {
+          type: 'string',
+          description: 'Path to the source MKV file'
+        },
+        mode: {
+          type: 'string',
+          enum: ['tracks', 'chapters', 'tags', 'attachments'],
+          description: 'Extraction mode'
+        },
+        targets: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'number', description: 'Track or attachment ID' },
+              output: { type: 'string', description: 'Output file path' }
+            }
+          },
+          description: 'Extraction targets (required for tracks and attachments modes)'
+        },
+        output: {
+          type: 'string',
+          description: 'Output file path (required for chapters and tags modes)'
+        },
+        simple: {
+          type: 'boolean',
+          description: 'Use simple chapter format instead of XML. Default: false'
+        }
+      }
+    },
+    execute: (params) => mkvExtract(params as unknown as MkvExtractParams)
   })
 }

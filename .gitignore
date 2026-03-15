@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.js
+*.d.ts
+*.js.map
+!eslint.config.js
+.env
+.env.*
+!.env.definition
+.DS_Store
+.idea/
+*.tgz
+coverage/

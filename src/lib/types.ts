@@ -36,6 +36,27 @@ export interface RunOptions {
 }
 
 /**
+ * Flags that must not appear in user-supplied extra args or codec strings.
+ * Defense-in-depth: the agent is the caller (trusted), but these flags could
+ * let a misbehaving agent add extra input files or override the output format
+ * in ways the tool doesn't expect.
+ */
+const BLOCKED_FLAGS = ['-i', '-y', '-n']
+
+/**
+ * Validate an extra-args array. Returns an error string if blocked flags
+ * are found, or null if clean.
+ */
+export const validateExtraArgs = (extra: string[]): string | null => {
+  for (const arg of extra) {
+    if (BLOCKED_FLAGS.includes(arg)) {
+      return `ERROR: flag "${arg}" is not allowed in extra args`
+    }
+  }
+  return null
+}
+
+/**
  * ffprobe JSON output types — only the fields we actually use.
  */
 export interface FFProbeFormat {

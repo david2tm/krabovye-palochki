@@ -2,7 +2,7 @@ import { run } from '../lib/runner.js'
 import { formatMkvmergeError } from '../lib/formatters/mkv-merge.js'
 import { formatElapsed } from '../lib/progress.js'
 import type { ToolResponse } from '../lib/types.js'
-import { toolResult } from '../lib/types.js'
+import { toolResult, validateExtraArgs } from '../lib/types.js'
 
 export interface MkvSplitParams {
   input: string
@@ -83,6 +83,10 @@ export const mkvSplit = async (params: MkvSplitParams): Promise<ToolResponse> =>
   }
 
   if (extra && extra.length > 0) {
+    const err = validateExtraArgs(extra)
+    if (err) {
+      return toolResult(err)
+    }
     args.push(...extra)
   }
 

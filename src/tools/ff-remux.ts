@@ -1,7 +1,7 @@
 import { run } from '../lib/runner.js'
 import { formatTranscode, formatTranscodeError } from '../lib/formatters/transcode.js'
 import type { ToolResponse } from '../lib/types.js'
-import { toolResult } from '../lib/types.js'
+import { toolResult, validateExtraArgs } from '../lib/types.js'
 
 export interface FFRemuxParams {
   input: string
@@ -50,6 +50,10 @@ export const ffRemux = async (params: FFRemuxParams): Promise<ToolResponse> => {
 
   // Extra flags (e.g. bitstream filters)
   if (extra && extra.length > 0) {
+    const err = validateExtraArgs(extra)
+    if (err) {
+      return toolResult(err)
+    }
     args.push(...extra)
   }
 

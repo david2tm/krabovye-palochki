@@ -1,7 +1,7 @@
 import { run } from '../lib/runner.js'
 import { formatMkvmergeResult, formatMkvmergeError } from '../lib/formatters/mkv-merge.js'
 import type { ToolResponse } from '../lib/types.js'
-import { toolResult } from '../lib/types.js'
+import { toolResult, validateExtraArgs } from '../lib/types.js'
 
 export interface TrackProperty {
   track: number
@@ -110,6 +110,10 @@ export const mkvMerge = async (params: MkvMergeParams): Promise<ToolResponse> =>
 
   // Extra flags
   if (extra && extra.length > 0) {
+    const err = validateExtraArgs(extra)
+    if (err) {
+      return toolResult(err)
+    }
     args.push(...extra)
   }
 

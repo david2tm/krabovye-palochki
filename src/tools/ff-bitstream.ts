@@ -2,7 +2,7 @@ import { statSync } from 'node:fs'
 import { run } from '../lib/runner.js'
 import { formatElapsed, formatSize, parseProgress } from '../lib/progress.js'
 import type { ToolResponse } from '../lib/types.js'
-import { toolResult } from '../lib/types.js'
+import { toolResult, validateExtraArgs } from '../lib/types.js'
 
 export interface FFBitstreamParams {
   input: string
@@ -59,6 +59,10 @@ export const ffBitstream = async (params: FFBitstreamParams): Promise<ToolRespon
 
   // Extra flags
   if (extra && extra.length > 0) {
+    const err = validateExtraArgs(extra)
+    if (err) {
+      return toolResult(err)
+    }
     args.push(...extra)
   }
 

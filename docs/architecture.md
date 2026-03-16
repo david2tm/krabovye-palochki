@@ -2,7 +2,7 @@
 
 ## Overview
 
-krobvye-palochki is an OpenClaw plugin — a TypeScript module loaded in-process by the OpenClaw gateway via `jiti`. It registers custom tools that the LLM agent can call instead of the generic `exec` tool. Each tool wraps a CLI binary, parses its output internally, and returns a compact summary.
+krabovye-palochki is an OpenClaw plugin — a TypeScript module loaded in-process by the OpenClaw gateway via `jiti`. It registers custom tools that the LLM agent can call instead of the generic `exec` tool. Each tool wraps a CLI binary, parses its output internally, and returns a compact summary.
 
 ## How OpenClaw Plugins Work
 

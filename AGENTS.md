@@ -1,4 +1,4 @@
-# AGENTS.md — krobvye-palochki
+# AGENTS.md — krabovye-palochki
 
 ## Agent Identity
 

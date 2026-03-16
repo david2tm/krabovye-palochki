@@ -1,4 +1,4 @@
-# krobvye-palochki
+# krabovye-palochki
 
 Token-efficient [OpenClaw](https://github.com/openclaw/openclaw) plugin — wraps ffmpeg, ffprobe & MKVToolNix as compact LLM tools.
 
@@ -48,8 +48,8 @@ Requires [OpenClaw](https://github.com/openclaw/openclaw) with plugin support.
 
 ```bash
 # Clone and build
-git clone https://github.com/david2tm/krobvye-palochki.git
-cd krobvye-palochki
+git clone https://github.com/david2tm/krabovye-palochki.git
+cd krabovye-palochki
 npm install && npm run build
 
 # Install into OpenClaw (production — copies files)
@@ -79,7 +79,7 @@ npm run check          # lint + format + build + test (full CI)
 
 ## Name
 
-krobvye-palochki (крабовые палочки) — "crab sticks". Cheap, versatile, gets the job done.
+krabovye-palochki (крабовые палочки) — "crab sticks". Cheap, versatile, gets the job done.
 
 ## License
 

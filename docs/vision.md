@@ -2,11 +2,11 @@
 
 ## Purpose
 
-krobvye-palochki ("crab sticks") is an OpenClaw plugin that provides **token-efficient custom tools** for the C3PO agent running on David's QNAP NAS.
+krabovye-palochki ("crab sticks") is an OpenClaw plugin that provides **token-efficient custom tools** for the C3PO agent running on David's QNAP NAS.
 
 The problem it solves: OpenClaw's built-in `exec` tool dumps raw command output into the LLM conversation context. A single `ffprobe` call produces ~70KB of JSON that gets re-sent with every subsequent API call, burning through TPM limits and inflating costs. Multiply by a media repack workflow with dozens of tool calls, and a simple task can consume 13M+ tokens in a session.
 
-krobvye-palochki replaces `exec` for specific domains with purpose-built tools that:
+krabovye-palochki replaces `exec` for specific domains with purpose-built tools that:
 
 1. Run the same binaries (ffmpeg, mkvmerge, mediainfo, curl)
 2. Capture and parse stdout internally

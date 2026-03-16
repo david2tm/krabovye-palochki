@@ -2,7 +2,7 @@
 
 ## Context
 
-The krobvye-palochki plugin needs token-efficient wrappers around ffmpeg/ffprobe. Raw `exec` calls to these binaries produce massive output (70KB+ for ffprobe, continuous stderr for ffmpeg) that bloats the LLM conversation context.
+The krabovye-palochki plugin needs token-efficient wrappers around ffmpeg/ffprobe. Raw `exec` calls to these binaries produce massive output (70KB+ for ffprobe, continuous stderr for ffmpeg) that bloats the LLM conversation context.
 
 We're building a family of tools prefixed with `ff_` to clearly separate them from the mkvmerge-based `media_*` tools. Each tool wraps a specific ffmpeg capability, parses output internally, and returns a compact summary.
 

@@ -1,6 +1,10 @@
 {
-  "id": "krobvye-palochki",
+  "id": "krabovye-palochki",
   "name": "Krobvye Palochki",
   "description": "Token-efficient media tools for ffmpeg, ffprobe, and MKVToolNix workflows",
-  "version": "0.1.0"
+  "version": "0.1.0",
+  "configSchema": {
+    "type": "object",
+    "properties": {}
+  }
 }

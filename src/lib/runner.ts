@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process'
 import type { RunOptions, RunResult } from './types.js'
 
 const DEFAULT_TIMEOUT_MS = 900_000 // 15 minutes
+const MAX_BUFFER_BYTES = 50 * 1024 * 1024 // 50 MB — prevent OOM from runaway binaries
 
 /**
  * Spawn a binary and capture stdout + stderr.
@@ -14,6 +15,8 @@ export const run = (binary: string, options: RunOptions): Promise<RunResult> => 
   return new Promise((resolve) => {
     const stdoutChunks: Buffer[] = []
     const stderrChunks: Buffer[] = []
+    let stdoutSize = 0
+    let stderrSize = 0
     let timedOut = false
 
     const child = spawn(binary, args, {
@@ -23,26 +26,37 @@ export const run = (binary: string, options: RunOptions): Promise<RunResult> => 
     })
 
     child.stdout.on('data', (chunk: Buffer) => {
-      stdoutChunks.push(chunk)
+      if (stdoutSize <= MAX_BUFFER_BYTES) {
+        stdoutChunks.push(chunk)
+        stdoutSize += chunk.length
+      }
     })
 
     child.stderr.on('data', (chunk: Buffer) => {
-      stderrChunks.push(chunk)
+      if (stderrSize <= MAX_BUFFER_BYTES) {
+        stderrChunks.push(chunk)
+        stderrSize += chunk.length
+      }
     })
+
+    let killTimer: ReturnType<typeof setTimeout> | undefined
 
     const timer = setTimeout(() => {
       timedOut = true
       child.kill('SIGTERM')
       // Give it 5s to exit gracefully, then SIGKILL
-      setTimeout(() => {
+      killTimer = setTimeout(() => {
         if (!child.killed) {
           child.kill('SIGKILL')
         }
       }, 5_000)
     }, timeoutMs)
 
-    child.on('error', (err) => {
+    child.on('error', (err: Error) => {
       clearTimeout(timer)
+      if (killTimer) {
+        clearTimeout(killTimer)
+      }
       resolve({
         stdout: '',
         stderr: err.message,
@@ -53,8 +67,11 @@ export const run = (binary: string, options: RunOptions): Promise<RunResult> => 
       })
     })
 
-    child.on('close', (exitCode, signal) => {
+    child.on('close', (exitCode: number | null, signal: NodeJS.Signals | null) => {
       clearTimeout(timer)
+      if (killTimer) {
+        clearTimeout(killTimer)
+      }
       resolve({
         stdout: Buffer.concat(stdoutChunks).toString('utf-8'),
         stderr: Buffer.concat(stderrChunks).toString('utf-8'),

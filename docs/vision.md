@@ -29,7 +29,7 @@ Tools for domains where raw CLI output is large and wasteful:
 1. **Token budget is the primary constraint.** Every tool is designed output-first: what's the minimum the agent needs to see?
 2. **Don't break the gateway.** Tools run in-process. They must be robust, non-blocking, and handle errors gracefully.
 3. **Replace exec, don't wrap it.** Tools call binaries directly via `child_process`, not through OpenClaw's exec tool.
-4. **One tool per concern.** `media_analyze` analyzes. `media_remux` remuxes. Clean separation.
+4. **One tool per concern.** `ff_probe` analyzes. `ff_remux` remuxes. `mkv_merge` merges. Granular tools, no facades.
 5. **Skills teach, tools execute.** The brain-farts and media-repack SKILL.md files teach C3PO _when_ to use these tools. The tools handle the _how_.
 
 ## Non-Goals

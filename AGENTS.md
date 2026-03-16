@@ -89,14 +89,31 @@ npm run check          # lint + format + build + test (full CI check)
 src/
   index.ts                  # plugin entry point (manifest + tool registration)
   tools/
-    media-analyze.ts        # media file analysis (ffprobe/mediainfo wrapper)
-    media-remux.ts          # container remux (mkvmerge wrapper)
-    media-transcode.ts      # audio transcoding (ffmpeg wrapper)
-    sonarr.ts               # sonarr API wrapper
+    ff-probe.ts             # ffprobe → track summary
+    ff-audio-analyze.ts     # ffprobe → audio stream details
+    ff-video-analyze.ts     # ffprobe → video stream details
+    ff-transcode.ts         # ffmpeg → transcode with progress
+    ff-remux.ts             # ffmpeg → container remux
+    ff-bitstream.ts         # ffmpeg → bitstream filters
+    ff-metadata.ts          # ffmpeg → metadata editing
+    ff-subtitle.ts          # ffmpeg → subtitle operations
+    ff-thumbnail.ts         # ffmpeg → thumbnail extraction
+    mkv-identify.ts         # mkvmerge -J → container info
+    mkv-merge.ts            # mkvmerge → merge/remux
+    mkv-split.ts            # mkvmerge → split
+    mkv-extract.ts          # mkvextract → extract tracks/chapters
+    mkv-propedit.ts         # mkvpropedit → in-place edits
   lib/
     runner.ts               # child_process spawn helper with output capture
-    formatters.ts           # output formatters (raw → compact summary)
+    progress.ts             # progress parsing and formatting
     types.ts                # shared types
+    formatters/             # output formatters (raw → compact summary)
+      probe.ts
+      audio-analyze.ts
+      video-analyze.ts
+      transcode.ts
+      mkv-identify.ts
+      mkv-merge.ts
 test/
   tools/                    # tool-level tests
   lib/                      # library tests
@@ -150,6 +167,17 @@ Every tool registered via `api.registerTool()` must:
 3. Handle errors gracefully — return error text, never throw
 4. Never block the event loop for more than a few ms — spawn binaries as child processes
 5. Pipe large binary outputs through internal parsers, never relay raw stdout
+
+## Trust Boundary
+
+The LLM agent is the sole caller of these tools — there is no external user input. However, since tools run in-process on the host and have full filesystem access, we apply defense-in-depth:
+
+- **`extra` args arrays** are validated by `validateExtraArgs()` which blocks flags that could add extra input files (`-i`) or override safety flags (`-y`, `-n`). All tools that accept `extra` must call this before spreading into args.
+- **`spawn` without shell.** All tools use `child_process.spawn` (not `exec`), so shell metacharacters have no effect.
+- **Stdout/stderr buffers are capped** at 50 MB to prevent OOM from runaway binaries.
+- **Timeouts** are enforced on every spawn with SIGTERM → SIGKILL escalation.
+
+If a new tool accepts pass-through args from the agent, it must use `validateExtraArgs()`.
 
 ## Important Notes
 

@@ -28,8 +28,8 @@ OpenClaw Gateway (Node.js)
 ```typescript
 export default function register(api: OpenClawPluginAPI) {
   api.registerTool({
-    name: 'media_analyze',
-    description: 'Analyze media file tracks (video, audio, subtitles)',
+    name: 'ff_probe',
+    description: 'Analyze media file tracks via ffprobe',
     parameters: {
       /* JSON Schema */
     },
@@ -67,7 +67,7 @@ All tools return:
 
 The `text` field contains a human-readable summary. Examples:
 
-**media_analyze** returns:
+**ff_probe** returns:
 
 ```
 File: movie.mkv (4.2 GB)
@@ -78,17 +78,16 @@ Subs:  [0] Russian SRT [1] English SRT
 
 ~150 bytes instead of ~70,000 bytes from raw ffprobe.
 
-**media_remux** returns:
+**ff_remux** returns:
 
 ```
-OK: output.mkv (3.8 GB) — kept: video, audio[0], subs[0,1]
+OK: output.mkv (3.8 GB) — copy/copy — 2m34s (12.5x)
 ```
 
-**sonarr_lookup** returns:
+**mkv_merge** returns:
 
 ```
-Found: Breaking Bad (2008) — TVDB: 81189 — Status: Ended — 5 seasons
-Already tracked: No
+OK: output.mkv (3.8 GB) — 2 video, 1 audio, 2 subs — 1m12s
 ```
 
 ## Process Management
@@ -103,27 +102,36 @@ This is the key architectural win: a media remux that previously required 20+ ag
 
 ## Tool Catalog
 
-### Phase 1 — Media (current needs)
+### ff\_\* family (ffmpeg/ffprobe)
 
-| Tool              | Wraps    | Input                               | Output                                |
-| ----------------- | -------- | ----------------------------------- | ------------------------------------- |
-| `media_analyze`   | ffprobe  | file path                           | track summary (codec, lang, channels) |
-| `media_remux`     | mkvmerge | source, tracks to keep, destination | success/fail + output file size       |
-| `media_transcode` | ffmpeg   | source, audio opts, destination     | success/fail + output file size       |
-| `media_rename`    | mv       | source, destination                 | success/fail                          |
+| Tool               | Wraps   | Purpose                                |
+| ------------------ | ------- | -------------------------------------- |
+| `ff_probe`         | ffprobe | analyze tracks (codec, lang, channels) |
+| `ff_audio_analyze` | ffprobe | audio stream details (bitrate, layout) |
+| `ff_video_analyze` | ffprobe | video stream details (HDR, levels)     |
+| `ff_transcode`     | ffmpeg  | audio/video transcoding with progress  |
+| `ff_remux`         | ffmpeg  | container remux (stream copy)          |
+| `ff_bitstream`     | ffmpeg  | apply bitstream filters                |
+| `ff_metadata`      | ffmpeg  | edit metadata tags and dispositions    |
+| `ff_subtitle`      | ffmpeg  | extract/convert/embed subtitles        |
+| `ff_thumbnail`     | ffmpeg  | extract thumbnail frames               |
 
-### Phase 2 — APIs
+### mkv\_\* family (MKVToolNix)
 
-| Tool            | Wraps      | Input            | Output                           |
-| --------------- | ---------- | ---------------- | -------------------------------- |
-| `sonarr_lookup` | Sonarr API | show name        | title, TVDB ID, status, tracked? |
-| `sonarr_add`    | Sonarr API | TVDB ID, options | success/fail                     |
-| `radarr_lookup` | Radarr API | movie name       | title, TMDB ID, status, tracked? |
-| `radarr_add`    | Radarr API | TMDB ID, options | success/fail                     |
+| Tool           | Wraps       | Purpose                          |
+| -------------- | ----------- | -------------------------------- |
+| `mkv_identify` | mkvmerge -J | identify container structure     |
+| `mkv_merge`    | mkvmerge    | merge/remux with track selection |
+| `mkv_split`    | mkvmerge    | split by chapters/size/time      |
+| `mkv_extract`  | mkvextract  | extract tracks/chapters/tags     |
+| `mkv_propedit` | mkvpropedit | in-place property editing        |
 
-### Future phases
+### Future — APIs
 
-Additional tools as new skills reveal `exec` bloat patterns.
+| Tool       | Wraps      | Purpose                    |
+| ---------- | ---------- | -------------------------- |
+| `sonarr_*` | Sonarr API | series lookup, add, manage |
+| `radarr_*` | Radarr API | movie lookup, add, manage  |
 
 ## File Structure
 
@@ -131,16 +139,31 @@ Additional tools as new skills reveal `exec` bloat patterns.
 src/
   index.ts                  # plugin manifest + tool registration
   tools/
-    media-analyze.ts        # ffprobe wrapper → track summary
-    media-remux.ts          # mkvmerge wrapper → remux + progress
-    media-transcode.ts      # ffmpeg wrapper → audio transcode
-    media-rename.ts         # mv with Plex naming
-    sonarr.ts               # Sonarr API client
-    radarr.ts               # Radarr API client (future)
+    ff-probe.ts             # ffprobe → track summary
+    ff-audio-analyze.ts     # ffprobe → audio stream details
+    ff-video-analyze.ts     # ffprobe → video stream details
+    ff-transcode.ts         # ffmpeg → transcode with progress
+    ff-remux.ts             # ffmpeg → container remux
+    ff-bitstream.ts         # ffmpeg → bitstream filters
+    ff-metadata.ts          # ffmpeg → metadata editing
+    ff-subtitle.ts          # ffmpeg → subtitle operations
+    ff-thumbnail.ts         # ffmpeg → thumbnail extraction
+    mkv-identify.ts         # mkvmerge -J → container info
+    mkv-merge.ts            # mkvmerge → merge/remux
+    mkv-split.ts            # mkvmerge → split
+    mkv-extract.ts          # mkvextract → extract tracks/chapters
+    mkv-propedit.ts         # mkvpropedit → in-place edits
   lib/
     runner.ts               # child_process spawn helper
-    formatters.ts           # output formatters
+    progress.ts             # progress parsing and formatting
     types.ts                # shared types
+    formatters/
+      probe.ts              # ffprobe output → compact summary
+      audio-analyze.ts      # audio analysis formatter
+      video-analyze.ts      # video analysis formatter
+      transcode.ts          # transcode/remux result formatter
+      mkv-identify.ts       # mkvmerge -J output formatter
+      mkv-merge.ts          # mkvmerge result formatter
 ```
 
 ## Configuration

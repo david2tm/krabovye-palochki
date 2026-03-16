@@ -3,9 +3,11 @@
   "version": "0.1.0",
   "description": "Token-efficient OpenClaw plugin tools for media workflows",
   "license": "MIT",
+  "files": [
+    "dist/",
+    "openclaw.plugin.json"
+  ],
   "type": "module",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
@@ -27,6 +29,8 @@
     "node": ">=24"
   },
   "openclaw": {
-    "extensions": "dist/index.js"
+    "extensions": [
+      "./dist/index.js"
+    ]
   }
 }

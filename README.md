@@ -44,19 +44,19 @@ Purpose-built OpenClaw plugin tools that:
 
 ## Installation
 
-Add the plugin to your OpenClaw configuration:
+Requires [OpenClaw](https://github.com/openclaw/openclaw) with plugin support.
 
-```json
-{
-  "plugins": {
-    "entries": {
-      "krobvye-palochki": {
-        "enabled": true,
-        "path": "/path/to/krobvye-palochki"
-      }
-    }
-  }
-}
+```bash
+# Clone and build
+git clone https://github.com/david2tm/krobvye-palochki.git
+cd krobvye-palochki
+npm install && npm run build
+
+# Install into OpenClaw (production — copies files)
+openclaw plugins install .
+
+# Or link for development (changes reflect immediately after rebuild)
+openclaw plugins install -l .
 ```
 
 ## Development

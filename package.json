@@ -25,5 +25,8 @@
   },
   "engines": {
     "node": ">=24"
+  },
+  "openclaw": {
+    "extensions": "dist/index.js"
   }
 }

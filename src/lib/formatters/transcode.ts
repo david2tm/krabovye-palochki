@@ -26,7 +26,7 @@ export const formatTranscode = (result: RunResult, ctx: TranscodeContext): strin
 
   // Parse progress for duration/speed info
   const progress = parseProgress(result.stdout)
-  const duration = progress?.outTimeUs ? formatDurationHuman(progress.outTimeUs) : null
+  const duration = progress?.outTimeUs ? formatElapsed(progress.outTimeUs / 1000) : null
   const elapsed = formatElapsed(result.durationMs)
   const speed = progress?.speed ?? null
 
@@ -53,18 +53,4 @@ export const formatTranscodeError = (result: RunResult): string => {
   const lines = result.stderr.trim().split('\n')
   const errLine = lines.findLast((l) => l.length > 0) ?? 'unknown error'
   return `ERROR: ffmpeg failed (exit ${result.exitCode}) — ${errLine}`
-}
-
-const formatDurationHuman = (us: number): string => {
-  const totalSeconds = Math.floor(us / 1_000_000)
-  const h = Math.floor(totalSeconds / 3600)
-  const m = Math.floor((totalSeconds % 3600) / 60)
-  const s = totalSeconds % 60
-  if (h > 0) {
-    return `${h}h${m > 0 ? `${String(m).padStart(2, '0')}m` : ''}`
-  }
-  if (m > 0) {
-    return `${m}m${s > 0 ? `${String(s).padStart(2, '0')}s` : ''}`
-  }
-  return `${s}s`
 }

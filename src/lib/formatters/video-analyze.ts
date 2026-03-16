@@ -1,3 +1,5 @@
+import { formatTimestamp } from '../progress.js'
+
 /**
  * Parse and format ffmpeg video analysis filter output.
  * Supports: cropdetect, idet (interlace), blackdetect.
@@ -177,11 +179,4 @@ export const formatBlackdetect = (
 
   lines.push(`Total: ${segments.length} segments, ${totalDuration.toFixed(1)}s`)
   return lines.join('\n')
-}
-
-const formatTimestamp = (seconds: number): string => {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  const s = Math.floor(seconds % 60)
-  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }

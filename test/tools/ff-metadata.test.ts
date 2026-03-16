@@ -102,6 +102,7 @@ describe('ffMetadata', () => {
   it('returns error for in-place editing', async () => {
     const result = await ffMetadata({
       file: '/tmp/in.mkv',
+      output: '/tmp/in.mkv',
       set: { title: 'x' }
     })
     expect(result.content[0].text).toContain('ERROR')

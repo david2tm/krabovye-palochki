@@ -4,7 +4,7 @@ import { toolResult } from '../lib/types.js'
 
 export interface FFMetadataParams {
   file: string
-  output?: string
+  output: string
   set?: Record<string, string>
   remove?: string[]
   disposition?: Record<string, string>
@@ -18,6 +18,14 @@ export const ffMetadata = async (params: FFMetadataParams): Promise<ToolResponse
   if (!file) {
     return toolResult('ERROR: file parameter is required')
   }
+  if (!output) {
+    return toolResult('ERROR: output parameter is required')
+  }
+  if (output === file) {
+    return toolResult(
+      'ERROR: in-place metadata editing is not supported — provide an output path different from input'
+    )
+  }
 
   const hasSet = set && Object.keys(set).length > 0
   const hasRemove = remove && remove.length > 0
@@ -25,17 +33,6 @@ export const ffMetadata = async (params: FFMetadataParams): Promise<ToolResponse
 
   if (!hasSet && !hasRemove && !hasDisposition) {
     return toolResult('ERROR: at least one of set, remove, or disposition is required')
-  }
-
-  // For in-place editing, we write to a temp file then would need to replace.
-  // For safety, require explicit output path.
-  const outputPath = output ?? file
-  const isInPlace = outputPath === file
-
-  if (isInPlace) {
-    return toolResult(
-      'ERROR: in-place metadata editing is not supported — provide an output path different from input'
-    )
   }
 
   const args = ['-hide_banner', '-loglevel', 'error', '-y', '-i', file, '-c', 'copy']
@@ -69,7 +66,7 @@ export const ffMetadata = async (params: FFMetadataParams): Promise<ToolResponse
     }
   }
 
-  args.push(outputPath)
+  args.push(output)
 
   const result = await run('ffmpeg', { args, timeoutMs: DEFAULT_TIMEOUT_MS })
 
@@ -84,7 +81,7 @@ export const ffMetadata = async (params: FFMetadataParams): Promise<ToolResponse
 
   // Format confirmation
   const lines: string[] = []
-  const outputName = outputPath.split('/').pop() ?? outputPath
+  const outputName = output.split('/').pop() ?? output
 
   const changes: string[] = []
   if (hasSet) {

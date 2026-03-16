@@ -1,6 +1,6 @@
-# krobvye-palochki 🦀
+# krobvye-palochki
 
-Token-efficient custom tools for [OpenClaw](https://github.com/openclaw/openclaw).
+Token-efficient [OpenClaw](https://github.com/openclaw/openclaw) plugin — wraps ffmpeg, ffprobe & MKVToolNix as compact LLM tools.
 
 ## The Problem
 
@@ -10,7 +10,7 @@ OpenClaw's `exec` tool dumps raw command output into the LLM conversation contex
 
 Purpose-built OpenClaw plugin tools that:
 
-- Run the same binaries (`ffprobe`, `mkvmerge`, `ffmpeg`, `curl`)
+- Run the same binaries (`ffprobe`, `ffmpeg`, `mkvmerge`, `mkvextract`, `mkvpropedit`)
 - Capture and parse stdout internally
 - Return only a compact summary to the agent
 
@@ -18,27 +18,33 @@ Purpose-built OpenClaw plugin tools that:
 
 ## Tools
 
-### Media
+### ff\_\* family (ffmpeg/ffprobe)
 
-| Tool              | Description                                               |
-| ----------------- | --------------------------------------------------------- |
-| `media_analyze`   | Analyze media tracks (video, audio, subs) — wraps ffprobe |
-| `media_remux`     | Remux containers, select tracks — wraps mkvmerge          |
-| `media_transcode` | Audio transcoding (e.g. DTS → AC3 stereo) — wraps ffmpeg  |
-| `media_rename`    | Rename/move files with Plex-friendly naming               |
+| Tool               | Wraps   | What it does                                  |
+| ------------------ | ------- | --------------------------------------------- |
+| `ff_probe`         | ffprobe | analyze tracks (codec, lang, channels)        |
+| `ff_audio_analyze` | ffprobe | audio stream details (LUFS, volume, silence)  |
+| `ff_video_analyze` | ffprobe | video stream details (crop, interlace, black) |
+| `ff_transcode`     | ffmpeg  | transcode with progress tracking              |
+| `ff_remux`         | ffmpeg  | container remux (stream copy)                 |
+| `ff_bitstream`     | ffmpeg  | apply bitstream filters (dca_core, etc.)      |
+| `ff_metadata`      | ffmpeg  | edit metadata tags and dispositions           |
+| `ff_subtitle`      | ffmpeg  | extract/convert/embed subtitles               |
+| `ff_thumbnail`     | ffmpeg  | extract thumbnail frames                      |
 
-### APIs (planned)
+### mkv\_\* family (MKVToolNix)
 
-| Tool            | Description                     |
-| --------------- | ------------------------------- |
-| `sonarr_lookup` | Search for TV shows in Sonarr   |
-| `sonarr_add`    | Add shows to Sonarr monitoring  |
-| `radarr_lookup` | Search for movies in Radarr     |
-| `radarr_add`    | Add movies to Radarr monitoring |
+| Tool           | Wraps       | What it does                     |
+| -------------- | ----------- | -------------------------------- |
+| `mkv_identify` | mkvmerge -J | identify container structure     |
+| `mkv_merge`    | mkvmerge    | merge/remux with track selection |
+| `mkv_split`    | mkvmerge    | split by chapters/size/time      |
+| `mkv_extract`  | mkvextract  | extract tracks/chapters/tags     |
+| `mkv_propedit` | mkvpropedit | in-place property editing        |
 
 ## Installation
 
-Copy or symlink the built plugin into your OpenClaw plugins directory and add it to `openclaw.json`:
+Add the plugin to your OpenClaw configuration:
 
 ```json
 {
@@ -46,7 +52,7 @@ Copy or symlink the built plugin into your OpenClaw plugins directory and add it
     "entries": {
       "krobvye-palochki": {
         "enabled": true,
-        "path": "/path/to/krobvye-palochki/dist"
+        "path": "/path/to/krobvye-palochki"
       }
     }
   }
@@ -57,19 +63,19 @@ Copy or symlink the built plugin into your OpenClaw plugins directory and add it
 
 ```bash
 npm install
-npm run build
-npm run test
-npm run lint
+npm run build          # compile TypeScript
+npm run test           # vitest (run once)
+npm run lint           # oxlint
+npm run format:check   # oxfmt
+npm run check          # lint + format + build + test (full CI)
 ```
 
 ## Requirements
 
-Host binaries (must be installed in the OpenClaw container):
-
-- `ffprobe` / `ffmpeg`
-- `mkvmerge` (mkvtoolnix)
-- `mediainfo`
-- `jq`
+- **Node.js** >= 24 LTS
+- **Host binaries** (must be available in the OpenClaw container):
+  - `ffprobe` / `ffmpeg`
+  - `mkvmerge` / `mkvextract` / `mkvpropedit` (MKVToolNix)
 
 ## Name
 
